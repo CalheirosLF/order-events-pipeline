@@ -1,0 +1,5 @@
+# Everything needed to run the test suite locally (no Kafka/Postgres required).
+-r api/requirements.txt
+-r worker/requirements.txt
+pytest==8.3.4
+httpx==0.28.1
