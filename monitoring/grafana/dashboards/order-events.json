@@ -238,7 +238,8 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "ops"
+          "unit": "short",
+          "min": 0
         },
         "overrides": []
       },
