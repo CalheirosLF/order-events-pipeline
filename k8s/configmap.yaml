@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: order-events-config
+  namespace: order-events
+data:
+  KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+  KAFKA_TOPIC: "order.created"
+  KAFKA_GROUP_ID: "order-worker"
+  POSTGRES_DB: "orders"
+  POSTGRES_USER: "orders"

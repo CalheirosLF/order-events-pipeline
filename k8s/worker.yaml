@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-worker
+  namespace: order-events
+  labels: { app: order-worker }
+spec:
+  # Scale replicas to parallelize consumption; Kafka distributes the
+  # topic partitions across the consumer group members.
+  replicas: 1
+  selector:
+    matchLabels: { app: order-worker }
+  template:
+    metadata:
+      labels: { app: order-worker }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8001"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+        - name: worker
+          # Replace with your published image, e.g.
+          # ghcr.io/calheiroslf/order-events-worker:latest
+          image: ghcr.io/calheiroslf/order-events-worker:latest
+          ports: [{ containerPort: 8001 }]
+          envFrom:
+            - configMapRef: { name: order-events-config }
+            - secretRef: { name: order-events-secret }
+          resources:
+            requests: { cpu: "100m", memory: "128Mi" }
+            limits: { cpu: "500m", memory: "512Mi" }
