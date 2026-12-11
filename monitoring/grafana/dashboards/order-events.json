@@ -223,7 +223,7 @@
       },
       "targets": [
         {
-          "expr": "sum(orders_created_total) - sum(orders_processed_total)",
+          "expr": "sum(orders_created_total) - (sum(orders_processed_total) or vector(0))",
           "legendFormat": "pending",
           "refId": "A"
         }
@@ -252,7 +252,7 @@
       "id": 8,
       "targets": [
         {
-          "expr": "sum(orders_created_total) - sum(orders_processed_total)",
+          "expr": "sum(orders_created_total) - (sum(orders_processed_total) or vector(0))",
           "legendFormat": "pending",
           "refId": "A"
         }
