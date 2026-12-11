@@ -17,6 +17,10 @@ events to Kafka. A separate worker consumes those events, persists them to
 PostgreSQL and marks them as processed. Prometheus scrapes metrics from both
 services and Grafana visualizes them with a provisioned dashboard.
 
+![Grafana dashboard: orders created, processed and queue draining](docs/grafana-dashboard.png)
+
+*Grafana dashboard during a local 5-minute load run: 345 orders created and processed at ~1 order/second, zero failed events, queue back to zero.*
+
 ## Architecture
 
 ```mermaid
