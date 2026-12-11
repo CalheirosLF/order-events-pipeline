@@ -47,7 +47,7 @@ status `processed`. `GET /orders/{id}` then reads the processed order back.
 |---|---|---|
 | HTTP API | FastAPI + Pydantic | Typed validation and automatic OpenAPI docs; used as the HTTP layer of the API service |
 | Messaging | Apache Kafka (KRaft, no Zookeeper) | Decouples order intake from processing; at-least-once delivery |
-| Worker | Python + kafka-python | Manual offset commits after persistence |
+| Worker | Python + kafka-python-ng | Manual offset commits after persistence |
 | Database | PostgreSQL 16 | JSONB items + idempotent upserts (`ON CONFLICT`) |
 | Containers | Docker + Docker Compose | One command brings up the whole stack |
 | Orchestration | Kubernetes manifests in `k8s/` | Deployments, Services, ConfigMap/Secret, probes, resource limits |
@@ -150,6 +150,7 @@ order-events-pipeline/
 │   ├── prometheus.yml
 │   └── grafana/          # provisioned datasource + dashboard JSON
 ├── k8s/                  # Kubernetes manifests
+├── docs/                 # Grafana dashboard screenshot
 ├── docker-compose.yml    # full local stack
 ├── Makefile              # up / down / logs / test
 └── requirements-dev.txt  # everything needed to run the tests

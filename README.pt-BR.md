@@ -19,6 +19,10 @@ no PostgreSQL e marca os pedidos como processados. O Prometheus coleta
 métricas dos dois serviços e o Grafana as visualiza com um dashboard já
 provisionado.
 
+![Dashboard do Grafana: pedidos criados, processados e fila drenando](docs/grafana-dashboard.png)
+
+*Dashboard do Grafana durante um teste de carga local de 5 minutos: 345 pedidos criados e processados a ~1 pedido/segundo, zero eventos com falha, fila de volta a zero.*
+
 ## Arquitetura
 
 ```mermaid
@@ -45,7 +49,7 @@ com a própria cópia do schema e persiste com status `processed`. Depois, o
 |---|---|---|
 | API HTTP | FastAPI + Pydantic | Validação tipada e documentação OpenAPI automática; camada HTTP do serviço de API |
 | Mensageria | Apache Kafka (KRaft, sem Zookeeper) | Desacopla a entrada de pedidos do processamento; entrega at-least-once |
-| Worker | Python + kafka-python | Commit manual de offsets após persistir |
+| Worker | Python + kafka-python-ng | Commit manual de offsets após persistir |
 | Banco de dados | PostgreSQL 16 | Itens em JSONB + upserts idempotentes (`ON CONFLICT`) |
 | Containers | Docker + Docker Compose | Um comando sobe a stack inteira |
 | Orquestração | Manifestos Kubernetes em `k8s/` | Deployments, Services, ConfigMap/Secret, probes, limites de recursos |
@@ -148,6 +152,7 @@ order-events-pipeline/
 │   ├── prometheus.yml
 │   └── grafana/          # datasource provisionado + dashboard JSON
 ├── k8s/                  # Manifestos Kubernetes
+├── docs/                 # Print do dashboard do Grafana
 ├── docker-compose.yml    # stack local completa
 ├── Makefile              # up / down / logs / test
 └── requirements-dev.txt  # tudo o que os testes precisam
