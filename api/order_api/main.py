@@ -14,11 +14,11 @@ import logging
 import time
 from uuid import UUID
 
-from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, status
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 
 from order_api.config import settings
-from order_api.models import OrderEvent, OrderIn, OrderOut
+from order_api.models import OrderEvent, OrderIn, OrderOut, OrderStatus
 from order_api.producer import EventProducer, KafkaEventProducer
 from order_api.repository import OrderRepository, PostgresOrderRepository
 
@@ -124,3 +124,13 @@ def get_order(
             detail="Order not found (it may still be processing)",
         )
     return order
+
+
+@app.get("/orders", response_model=list[OrderOut], tags=["orders"])
+def list_orders(
+    status_filter: OrderStatus | None = Query(default=None, alias="status"),
+    limit: int = Query(default=20, ge=1, le=100),
+    repository: OrderRepository = Depends(get_repository),
+) -> list[OrderOut]:
+    """List persisted orders, newest first, optionally filtered by status."""
+    return repository.list(status_filter, limit)

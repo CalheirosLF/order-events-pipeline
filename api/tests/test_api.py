@@ -27,11 +27,20 @@ class FailingProducer:
 class FakeRepository:
     def __init__(self, order: OrderOut | None = None) -> None:
         self._order = order
+        self.list_calls: list[tuple[OrderStatus | None, int]] = []
 
     def get(self, order_id):
         if self._order and self._order.order_id == order_id:
             return self._order
         return None
+
+    def list(self, status, limit):
+        self.list_calls.append((status, limit))
+        if self._order is None:
+            return []
+        if status is not None and self._order.status != status:
+            return []
+        return [self._order][:limit]
 
 
 @pytest.fixture()
@@ -125,3 +134,32 @@ def test_metrics_endpoint(client: TestClient) -> None:
     response = client.get("/metrics")
     assert response.status_code == 200
     assert "http_requests_total" in response.text
+
+
+def test_list_orders_with_status_filter() -> None:
+    order = OrderOut(
+        order_id=uuid4(),
+        customer_id="customer-123",
+        items=[{"sku": "SKU-001", "quantity": 1, "unit_price": "49.90"}],
+        total=Decimal("49.90"),
+        status=OrderStatus.PROCESSED,
+        created_at=datetime.now(timezone.utc),
+    )
+    repository = FakeRepository(order)
+    app.dependency_overrides[get_repository] = lambda: repository
+    try:
+        client = TestClient(app)
+        response = client.get("/orders?status=processed&limit=5")
+        empty = client.get("/orders?status=created")
+    finally:
+        app.dependency_overrides.clear()
+
+    assert response.status_code == 200
+    assert [item["order_id"] for item in response.json()] == [str(order.order_id)]
+    assert empty.json() == []
+    assert repository.list_calls == [(OrderStatus.PROCESSED, 5), (OrderStatus.CREATED, 20)]
+
+
+def test_list_orders_rejects_invalid_status(client: TestClient) -> None:
+    response = client.get("/orders?status=shipped")
+    assert response.status_code == 422
